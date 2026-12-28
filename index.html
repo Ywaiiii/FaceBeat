@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>颜奏 FaceBeat · 100% 本地面部动作音游</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="brand">
+        <div class="brand-mark">🎹</div>
+        <div>
+          <h1 class="brand-title">颜奏 FaceBeat</h1>
+          <p class="brand-sub">用你的脸踩节奏弹琴 · 张嘴 / 挑眉 / 咧嘴 / 嘟嘴</p>
+        </div>
+      </div>
+      <div class="privacy-pill">🔒 100% 浏览器本地算力 · 照片永不上传</div>
+    </header>
+
+    <div id="statusBanner" class="status-banner loading">
+      <div class="spinner"></div>
+      <span>正在本地初始化 AI 引擎（约 3.6 MB，加载后完全断网可用）…</span>
+    </div>
+
+    <main class="game-layout">
+      <!-- LEFT / MAIN: RHYTHM HIGHWAY -->
+      <section class="highway-card">
+        <div class="hud-bar">
+          <div class="hud-stat">
+            <span class="hud-label">得分</span>
+            <strong id="hudScore">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">连击</span>
+            <strong id="hudCombo" class="accent-coral">0</strong>
+          </div>
+          <div class="hud-stat">
+            <span class="hud-label">准确率</span>
+            <strong id="hudAcc" class="accent-mint">100.0%</strong>
+          </div>
+          <div class="hud-actions">
+            <button class="btn btn-primary" id="startBtn" type="button">▶️ 开始挑战</button>
+            <button class="btn btn-stop" id="stopBtn" type="button" disabled>⏹️ 结算</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="560" height="680"></canvas>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: CONTROLS & PIP CAMERA -->
+      <aside class="sidebar">
+        <!-- Mode & Camera -->
+        <div class="side-card">
+          <div class="side-head">
+            <h2>操控模式</h2>
+            <button class="btn btn-sm" id="camToggleBtn" type="button">📷 开启摄像头</button>
+          </div>
+          <div class="seg-group">
+            <button class="seg-btn active" data-mode="camera" type="button">📷 摄像头颜艺</button>
+            <button class="seg-btn" data-mode="keyboard" type="button">⌨️ 键盘试玩 (D F J K)</button>
+          </div>
+
+          <div class="pip-wrap">
+            <video id="pipVideo" autoplay playsinline muted></video>
+            <canvas id="pipMesh" width="320" height="240"></canvas>
+            <div class="pip-empty" id="pipEmpty">
+              <span>📷</span>
+              <small>点击「开启摄像头」实时识别面部<br />或直接切到键盘模式试玩</small>
+            </div>
+          </div>
+
+          <div id="actionMeters" class="meters"></div>
+
+          <div class="sens-row">
+            <span class="sens-label">判定灵敏度：</span>
+            <div class="seg-group compact">
+              <button class="seg-btn" data-sens="easy" type="button">宽松</button>
+              <button class="seg-btn active" data-sens="normal" type="button">标准</button>
+              <button class="seg-btn" data-sens="hard" type="button">硬核</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Song Selector -->
+        <div class="side-card">
+          <div class="side-head">
+            <h2>选择曲目</h2>
+            <span class="side-hint">纯 WebAudio 合成奏乐</span>
+          </div>
+          <div id="songList" class="song-list"></div>
+        </div>
+
+        <!-- Quick Tips -->
+        <div class="side-card tips-card">
+          <h2>小贴士</h2>
+          <ul>
+            <li><strong>不误触设计</strong>：刻意排除自然眨眼，专注四个主动动作。</li>
+            <li><strong>自动基线校准</strong>：倒计时 3 秒内放松保持正脸，自动扣除静息差异。</li>
+            <li><strong>双押连击</strong>：困难曲目会出现白线相连的两个动作，同时做出超爽！</li>
+            <li><strong>直接热身</strong>：开局前做表情或按 <code>D F J K</code>（或点底部按键）可试音色。</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="footer-note">
+      颜奏 FaceBeat · 100% 浏览器本地算力运算 · 零照片上传 · <a href="https://github.com/Ywaiiii/FaceBeat" target="_blank" rel="noopener">GitHub 开源仓库</a>
+    </footer>
+  </div>
+
+  <!-- Results Modal -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <span class="modal-kicker">曲目结算战绩</span>
+          <h2 id="resSongTitle">入门热身 · 颜艺节拍</h2>
+        </div>
+        <button class="btn btn-sm" id="resCloseBtn" type="button">✕ 关闭</button>
+      </div>
+
+      <div class="res-hero">
+        <div class="rank-badge s" id="resRank">S</div>
+        <div class="res-stats">
+          <div><span>总得分</span><strong id="resScore">0</strong></div>
+          <div><span>准确率</span><strong id="resAcc" class="accent-mint">0%</strong></div>
+          <div><span>最高连击</span><strong id="resCombo" class="accent-coral">0</strong></div>
+        </div>
+      </div>
+
+      <div class="res-breakdown">
+        <div class="bd-item perfect"><span>PERFECT</span><strong id="resPerfect">0</strong></div>
+        <div class="bd-item great"><span>GREAT</span><strong id="resGreat">0</strong></div>
+        <div class="bd-item good"><span>GOOD</span><strong id="resGood">0</strong></div>
+        <div class="bd-item miss"><span>MISS</span><strong id="resMiss">0</strong></div>
+      </div>
+
+      <div id="resSnapWrap" class="snap-wrap" style="display: none;">
+        <div class="snap-head">
+          <h3>📸 本局高光抓拍（仅保存在内存）</h3>
+          <label class="privacy-check">
+            <input type="checkbox" id="resHidePhotos" />
+            导出海报时隐藏照片
+          </label>
+        </div>
+        <div id="resSnapGrid" class="snap-grid"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn" id="resExportBtn" type="button">🖼️ 导出战绩海报</button>
+        <button class="btn btn-primary" id="resReplayBtn" type="button">🔁 再来一局</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
