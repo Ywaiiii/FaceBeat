@@ -7,18 +7,18 @@ const MODEL_PATH = "./vendor/mediapipe/face_landmarker.task";
 export const SENSITIVITY_PRESETS = {
   easy: {
     label: "宽松",
-    trigger: [0.22, 0.16, 0.28, 0.22],
-    release: [0.12, 0.08, 0.15, 0.12],
+    trigger: [0.22, 0.30, 0.28, 0.22],
+    release: [0.12, 0.16, 0.15, 0.12],
   },
   normal: {
     label: "标准",
-    trigger: [0.30, 0.22, 0.36, 0.30],
-    release: [0.16, 0.11, 0.20, 0.16],
+    trigger: [0.30, 0.40, 0.36, 0.30],
+    release: [0.16, 0.22, 0.20, 0.16],
   },
   hard: {
     label: "硬核",
-    trigger: [0.40, 0.30, 0.46, 0.40],
-    release: [0.22, 0.15, 0.26, 0.22],
+    trigger: [0.40, 0.52, 0.46, 0.40],
+    release: [0.22, 0.30, 0.26, 0.22],
   },
 };
 
