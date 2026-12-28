@@ -95,7 +95,7 @@ export class GameCanvas {
       songTime = 0,
       notes = [],
       laneValues = [0, 0, 0, 0],
-      thresholds = [0.3, 0.4, 0.36, 0.3],
+      thresholds = [0.3, 0.45, 0.36, 0.3],
       combo = 0,
       mode = "camera",
     } = state;
